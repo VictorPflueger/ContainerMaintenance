@@ -82,8 +82,8 @@ Run every check from the repository's root, with a ViciDesign checkout of bc5a0e
   EXPECT: SHOTS OK
   EVIDENCE: automatic-evidence=v1; definition-sha256=105d04b4e21b3d2abea0843b2e87cc3cce5279b8ba96289edbfa8cabcfae48ce; exit=0; EXPECT=matched; output-sha256=08c6f72c20711b4b92c62091edde72f5564c1e54d8a8bf67edb58bb8f7066cf2; output-bytes=90; shell=/bin/sh; cwd=/home/user/containermaintenance; path=d8643558b95b/16 entries
 
-- [ ] G17: CI is green on the pull request's head commit
-  EVIDENCE: pending
+- [x] G17: CI is green on the pull request's head commit
+  EVIDENCE: 2026-12-09, PR #1 head facbd8f: both "tests" check runs completed with success
 
-- [ ] G18: merged by hand; GitHub Pages serves 1.0.0 and the live-site workflow walks the simulation there
-  EVIDENCE: pending
+- [x] G18: merged by hand; GitHub Pages serves 1.0.0 and the live-site workflow walks the simulation there
+  EVIDENCE: 2026-12-09, PR #1 merged as df4fc14; "pages build and deployment" success; "live site" run 48349382386 on df4fc14 printed LIVE SITE OK
