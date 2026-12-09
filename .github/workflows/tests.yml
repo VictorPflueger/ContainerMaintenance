@@ -1,0 +1,42 @@
+# Runs every suite and gate oracle on every push and pull request. The page has no build step and no
+# dependencies; Playwright is installed here only for the browser suites. ViciDesign is checked out next to
+# the page at the commit vici/ was copied from, so the suites run Vici's own checks and compare vici/ with it.
+name: tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Vici's checks, engine, story, screens, layout, guide, keyboard, words and the idle gate in Chromium
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: app
+      - uses: actions/checkout@v4
+        with:
+          repository: VictorPflueger/ViciDesign
+          ref: bc5a0e6c168528a2f8efdf2c28bbffa9fde5f235
+          path: ViciDesign
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Cache the Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.56.0-chromium-${{ runner.os }}
+      - run: npm install -g playwright@1.56.0 && npx playwright install --with-deps chromium
+      - name: All suites
+        working-directory: app
+        run: NODE_PATH="$(npm root -g)" node tests/run-all.mjs

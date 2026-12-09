@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en-GB" data-vc-theme-default="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Everything comes from this site, and the page connects nowhere: it is a simulation. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Reefer Watch shows in seven steps how an app and three AI agents help a ship's crew keep refrigerated containers working. It runs from the bay plan to the alarm, the repair, the report, the cloud check and the cheapest port for spare parts. A simulation with synthetic data.">
+  <title>Reefer Watch · Container maintenance prototype</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="vici/dist/vici.min.css">
+  <link rel="stylesheet" href="css/app.css">
+  <!-- Vici's theme, before the page is drawn: the visitor's choice, else light, for projectors in lit rooms. -->
+  <script src="vici/dist/vici-theme.js"></script>
+  <script src="vici/dist/vici.js" defer></script>
+  <script src="data/voyage.js" defer></script>
+  <script src="js/engine.js" defer></script>
+  <script src="js/glossary.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body class="vc-screen" data-step="load">
+  <a class="vc-skip-link" href="#main">Skip to the step</a>
+
+  <!-- The band: the name with the card's icon, SIMULATION, the seven steps, How it works and the theme. -->
+  <header class="vc-header">
+    <div class="vc-header__inner">
+      <span class="vc-header__brand"><span class="vc-icon vc-icon--cube" aria-hidden="true"></span>Reefer Watch</span>
+      <span class="vc-tooltip-anchor">
+        <span class="vc-tag vc-tag--lg" id="mode-tag" tabindex="0" aria-describedby="tip-mode">SIMULATION</span>
+        <span class="vc-tooltip vc-tooltip--bottom" role="tooltip" id="tip-mode">A simulation with synthetic data: the ship, its reefers, the alarm and the prices are invented, and no AI model is called.</span>
+      </span>
+      <ol class="vc-stepper" id="steps" aria-label="The process">
+        <li class="vc-step vc-step--current" data-step="load"><button type="button" class="vc-step__button" aria-current="step"><span class="vc-step__marker">1</span><span class="vc-step__label">Load</span></button></li>
+        <li class="vc-step" data-step="watch"><button type="button" class="vc-step__button" disabled><span class="vc-step__marker">2</span><span class="vc-step__label">Watch</span></button></li>
+        <li class="vc-step" data-step="alarm"><button type="button" class="vc-step__button" disabled><span class="vc-step__marker">3</span><span class="vc-step__label">Alarm</span></button></li>
+        <li class="vc-step" data-step="repair"><button type="button" class="vc-step__button" disabled><span class="vc-step__marker">4</span><span class="vc-step__label">Repair</span></button></li>
+        <li class="vc-step" data-step="report"><button type="button" class="vc-step__button" disabled><span class="vc-step__marker">5</span><span class="vc-step__label">Report</span></button></li>
+        <li class="vc-step" data-step="check"><button type="button" class="vc-step__button" disabled><span class="vc-step__marker">6</span><span class="vc-step__label">Check</span></button></li>
+        <li class="vc-step" data-step="resupply"><button type="button" class="vc-step__button" disabled><span class="vc-step__marker">7</span><span class="vc-step__label">Resupply</span></button></li>
+      </ol>
+      <div class="vc-header__actions">
+        <button type="button" class="vc-button vc-button--secondary vc-button--sm" data-vc-guide-open="guide"><span class="vc-icon vc-icon--info" aria-hidden="true"></span>How it works</button>
+        <span class="vc-tooltip-anchor">
+          <button type="button" class="vc-icon-button" data-vc-theme-toggle aria-labelledby="tip-theme"><span class="vc-icon vc-icon--moon vc-when-light" aria-hidden="true"></span><span class="vc-icon vc-icon--sun vc-when-dark" aria-hidden="true"></span></button>
+          <span class="vc-tooltip vc-tooltip--bottom" role="tooltip" id="tip-theme">Dark or light theme</span>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="vc-screen__main" id="main" tabindex="-1">
+    <!-- The claim of the step on screen, with its figure under the highlighter, and the four key figures. -->
+    <section class="vc-screen__head" aria-label="This step">
+      <div class="head-text">
+        <h1 class="vc-claim" id="claim" tabindex="-1">The crew checks <mark>84 reefers</mark> by hand each day.</h1>
+        <p>An app and three AI agents help a ship's crew keep reefers cold. Synthetic data.</p>
+        <p class="relation" id="relation" data-vc-relation>Left, what the ship's data shows. Right, what the app and its AI do with it.</p>
+      </div>
+      <div class="vc-figures" role="group" aria-label="Key figures">
+        <div class="vc-stat" id="kpi-round" data-vc-kpi="Deck round a day">
+          <p class="vc-stat__label">Deck round a day</p>
+          <p class="vc-stat__value">3.5<span class="vc-stat__unit">h</span></p>
+          <p class="vc-stat__note" id="kpi-round-note">84 reefers by hand</p>
+        </div>
+        <div class="vc-stat" id="kpi-risk" data-vc-kpi="Cargo at risk">
+          <p class="vc-stat__label">Cargo at risk</p>
+          <p class="vc-stat__value">€0</p>
+          <p class="vc-stat__note" id="kpi-risk-note">no alarm open</p>
+        </div>
+        <div class="vc-stat" id="kpi-typed" data-vc-kpi="Typed by hand">
+          <p class="vc-stat__label">Typed by hand</p>
+          <p class="vc-stat__value">14<span class="vc-stat__unit">fields</span></p>
+          <p class="vc-stat__note" id="kpi-typed-note">each report, by an officer</p>
+        </div>
+        <div class="vc-stat" id="kpi-supply" data-vc-kpi="Resupply cost">
+          <p class="vc-stat__label">Resupply cost</p>
+          <p class="vc-stat__value">€5,010</p>
+          <p class="vc-stat__note" id="kpi-supply-note">fan motors, to the next port</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Two panels per step: left what the ship's data shows, right what the app and its AI do. -->
+    <div class="vc-screen__body" id="body" role="region" aria-label="Exhibits">
+      <section class="panel" data-vc-panel aria-labelledby="stage-no">
+        <p class="vc-panel-label">What the ship's data shows</p>
+        <figure class="vc-exhibit stage">
+          <figcaption><span class="vc-exhibit__no" id="stage-no">Exhibit 1.1</span><span id="stage-title">The deck seen from above, before the bay plan</span></figcaption>
+          <div class="stage-body" id="stage-body"><p class="vc-empty">No bay plan loaded yet.</p></div>
+          <p class="vc-exhibit__source" id="stage-source">Source: synthetic bay plan of the fictional ship Aurora Lyra.</p>
+        </figure>
+      </section>
+      <section class="panel" data-vc-panel aria-labelledby="story-no">
+        <p class="vc-panel-label">What the app and its AI do</p>
+        <figure class="vc-exhibit story">
+          <figcaption><span class="vc-exhibit__no" id="story-no">Exhibit 1.2</span><span id="story-title">What the app reads in the bay plan</span></figcaption>
+          <div class="story-body" id="story-body"><p>Each voyage starts with a bay plan file. It tells the app where each container stands.</p></div>
+          <p class="vc-exhibit__source" id="story-source">Source: the app, run on synthetic data.</p>
+        </figure>
+      </section>
+    </div>
+
+    <!-- The decision bar: what to do next in words, and the actions. Nothing moves on by itself. -->
+    <div class="vc-turn" role="region" aria-label="Your turn" id="move">
+      <p class="vc-turn__text"><strong class="vc-turn__title" id="move-title">Your turn</strong><span id="move-text">Load the bay plan the ship got in Cartagena.</span></p>
+      <div class="move-actions" id="move-actions"></div>
+    </div>
+    <p class="vc-visually-hidden" id="announce" aria-live="polite"></p>
+
+    <!-- The reefers a count stands for: every count of reefers opens this list, filtered to what it counts. -->
+    <dialog class="vc-dialog reefer-list" id="reefers" aria-labelledby="reefers-title">
+      <header class="vc-dialog__header">
+        <h2 class="vc-dialog__title" id="reefers-title">Reefers on deck</h2>
+        <button type="button" class="vc-icon-button" data-vc-close aria-label="Close"><span class="vc-icon vc-icon--close" aria-hidden="true"></span></button>
+      </header>
+      <div class="vc-dialog__body" id="reefers-body"></div>
+    </dialog>
+
+    <!-- How it works: Vici's guide. vici.js opens it once per browser tab; ?guide=0 keeps it closed and
+         ?guide=present opens the presenter's script. tests/story.mjs checks its figures against the engine. -->
+    <dialog class="vc-dialog vc-guide" id="guide" aria-labelledby="guide-title" data-vc-guide data-vc-guide-auto data-vc-guide-count="{n} of {total}" data-vc-guide-rail="Chapters">
+      <header class="vc-dialog__header">
+        <h2 class="vc-dialog__title" id="guide-title">How the prototype works</h2>
+        <button type="button" class="vc-icon-button" data-vc-close aria-label="Close"><span class="vc-icon vc-icon--close" aria-hidden="true"></span></button>
+      </header>
+      <div class="vc-guide__chapters">
+        <section class="vc-guide__chapter" data-vc-chapter="what" data-vc-nav="What it does">
+          <h3>Reefers that call for help</h3>
+          <p class="vc-guide__lead">Reefers are containers that keep cargo cold, and today the crew checks each one by hand every day. Reefer Watch lets the reefers report through the ship's mobile network.</p>
+          <div class="vc-table-wrap"><table class="vc-table vc-table--compact">
+            <caption>One app, three AI agents</caption>
+            <tbody>
+              <tr><th scope="row">The app</th><td>Reads the bay plan, shows the last check by hand and each alarm with what to do</td></tr>
+              <tr><th scope="row">AI on board</th><td>Fills the maintenance report. An officer checks it and sends it.</td></tr>
+              <tr><th scope="row">AI in the cloud</th><td>Checks each report against the fleet data</td></tr>
+              <tr><th scope="row">AI for parts</th><td>Forecasts spare parts and finds the cheapest port for a delivery</td></tr>
+            </tbody>
+          </table></div>
+        </section>
+        <section class="vc-guide__chapter" data-vc-chapter="how" data-vc-nav="How it works">
+          <h3>Seven steps and four key figures</h3>
+          <p class="vc-guide__lead">Each step shows the ship's data on the left and the app's work on the right. You decide in the bar at the bottom, and your decisions move the four key figures.</p>
+          <div class="vc-table-wrap"><table class="vc-table vc-table--compact guide-figures">
+            <caption>Key figures</caption>
+            <thead><tr><th scope="col">Figure</th><th scope="col">What it measures</th><th scope="col" class="vc-num">In this case</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Deck round a day</th><td>Crew time for checks by hand: 2.5 min a reefer, 20 min an alarm</td><td class="vc-num"><span data-fig="round-old">3.5 h</span>, then <span data-fig="round-app">1.3 h</span></td></tr>
+              <tr><th scope="row">Cargo at risk</th><td>Value of the cargo in reefers with an open alarm</td><td class="vc-num"><span data-fig="risk">€1.24M</span>, then €0</td></tr>
+              <tr><th scope="row">Typed by hand</th><td>Report fields an officer types from paper notes</td><td class="vc-num">14, then 0</td></tr>
+              <tr><th scope="row">Resupply cost</th><td>Parts, freight, port agent and the risk of no spare on board</td><td class="vc-num"><span data-fig="supply-old">€5,010</span>, then <span data-fig="supply-best">€2,160</span></td></tr>
+            </tbody>
+          </table></div>
+        </section>
+        <section class="vc-guide__chapter" data-vc-chapter="real" data-vc-nav="What is real">
+          <h3>Synthetic data, real methods</h3>
+          <p class="vc-guide__lead">The ship, its containers, owners, readings, parts and prices are invented. The file layout, the ports and the arithmetic are real.</p>
+          <div class="vc-table-wrap"><table class="vc-table vc-table--compact">
+            <caption>Where everything comes from</caption>
+            <tbody>
+              <tr><th scope="row">Synthetic</th><td>The ship Aurora Lyra, 879 containers, 84 reefers, the alarm, the parts and the prices</td></tr>
+              <tr><th scope="row">Real</th><td>The BAPLIE (bay plan message) layout of the SMDG (Ship Message Design Group), the ports and the sums</td></tr>
+              <tr><th scope="row">Simulated</th><td>The modem, the three AI agents and the commercial schedule service</td></tr>
+              <tr><th scope="row">Nothing is sent</th><td>The page calls no AI model and connects to no server</td></tr>
+            </tbody>
+          </table></div>
+        </section>
+        <section class="vc-guide__chapter" data-vc-chapter="present" data-vc-nav="How to present">
+          <h3>Show it in seven minutes</h3>
+          <p class="vc-guide__lead">One minute a step. The button in the bar, a step in the band or the arrow keys move on.</p>
+          <ol class="vc-guide__path">
+            <li><strong>Load. Press Load the bay plan.</strong> <span class="vc-guide__say">“One file puts all 84 reefers on the deck map.”</span> <span class="vc-guide__time">1 min</span></li>
+            <li><strong>Watch. Press Plan the round from the app.</strong> <span class="vc-guide__say">“Ten reefers have no check for two days. The round drops from 3.5 h to 1.3 h.”</span> <span class="vc-guide__time">1 min</span></li>
+            <li><strong>Alarm. Point at Cargo at risk.</strong> <span class="vc-guide__say">“The medicines reefer reports a fan fault. In 39 min the cargo is too warm.”</span> <span class="vc-guide__time">1 min</span></li>
+            <li><strong>Repair. Press Save and test the modem.</strong> <span class="vc-guide__say">“The app asks the reefer for a new report. The fan runs and the air gets colder.”</span> <span class="vc-guide__time">1 min</span></li>
+            <li><strong>Report. Press Approve and send.</strong> <span class="vc-guide__say">“The AI fills all 14 fields. An officer checks them and sends.”</span> <span class="vc-guide__time">1 min</span></li>
+            <li><strong>Check. Point at the flag.</strong> <span class="vc-guide__say">“The cloud AI finds that fan motors are at the minimum.”</span> <span class="vc-guide__time">1 min</span></li>
+            <li><strong>Resupply. Press Order to Rotterdam.</strong> <span class="vc-guide__say">“Rotterdam costs €2,160 in total, not €5,010 at the next port.”</span> <span class="vc-guide__time">1 min</span></li>
+          </ol>
+        </section>
+      </div>
+      <footer class="vc-dialog__footer vc-guide__footer">
+        <span class="vc-guide__count"></span>
+        <button type="button" class="vc-button vc-button--ghost" data-vc-guide-back><span class="vc-icon vc-icon--chevron-left" aria-hidden="true"></span>Back</button>
+        <button type="button" class="vc-button" data-vc-guide-next data-vc-guide-done="Start">Next<span class="vc-icon vc-icon--chevron-right" aria-hidden="true"></span></button>
+      </footer>
+    </dialog>
+  </main>
+
+  <footer class="vc-screen__foot">
+    <p class="vc-byline">
+      <span class="vc-byline__label">Built by</span>
+      <a class="vc-byline__person" href="https://www.linkedin.com/in/victorpflueger" rel="author">
+        <span class="vc-avatar vc-avatar--xs"><img src="vici/assets/brand/portrait-96.jpg" alt="" width="96" height="96"></span>
+        <span class="vc-byline__name">Victor Pflüger</span>
+        <img class="vc-platform-mark" src="vici/assets/marks/linkedin.png" alt="" width="840" height="779">
+        <span class="vc-visually-hidden"> on LinkedIn</span>
+      </a>
+      <span class="vc-tooltip-anchor">
+        <a class="vc-byline__icon" href="https://victorpflueger.github.io/VIP/index.html" rel="author" aria-label="Victor Pflüger's website"><span class="vc-icon vc-icon--globe" aria-hidden="true"></span></a>
+        <span class="vc-tooltip" aria-hidden="true">Website</span>
+      </span>
+    </p>
+    <span>Simulation with synthetic data. No AI model is called.</span>
+  </footer>
+
+  <!-- Loading screen: js/app.js removes it once the first step is drawn. -->
+  <div id="boot" class="boot" data-state="loading">
+    <div class="boot-card">
+      <p class="boot-brand"><span class="vc-icon vc-icon--cube vc-icon--xl" aria-hidden="true"></span>Reefer Watch</p>
+      <p class="boot-status" role="status"><span class="vc-spinner" aria-hidden="true"></span><span id="boot-status">Reading the voyage data…</span></p>
+      <noscript><p class="boot-detail">Reefer Watch needs its scripts. Allow them for this site and reload the page.</p></noscript>
+    </div>
+  </div>
+</body>
+</html>
