@@ -225,6 +225,26 @@ body[data-step="watch"] .key--dry { background: transparent; outline: 1px dashed
   .flow-steps li + li::after { top: auto; right: auto; bottom: 100%; left: 1rem; width: 0; height: var(--vc-space-1); border-top: 0; border-left: 1px solid var(--vc-border-strong); }
   .alarm-table th[scope="row"] { width: auto; white-space: normal; }
 }
+/* Phones and short windows, where the screen scrolls as one page: the decision bar stays pinned to the bottom
+   of the screen, so the next action is always in reach. It keeps to the ask in two lines at most and the actions in one
+   row; a step with more than two choices (the ports) puts them two by two. */
+@media (max-width: 999.98px), (max-height: 599.98px) {
+  html { scroll-padding-bottom: 10rem; } /* a control that takes the focus scrolls clear of the bar (WCAG 2.4.11) */
+  #move.vc-turn {
+    position: sticky;
+    bottom: 0;
+    z-index: var(--vc-z-sticky, 10);
+    gap: var(--vc-space-2);
+    padding-block: var(--vc-space-2) calc(var(--vc-space-2) + env(safe-area-inset-bottom, 0px));
+  }
+  #move .vc-turn__title { display: none; }
+  #move .vc-turn__text { flex: 1 1 100%; min-width: 0; font-size: var(--vc-font-size-sm); }
+  #move-text { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+  #move .move-actions { display: grid; flex: 1 1 100%; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--vc-space-2); }
+  #move .move-actions:has(> :nth-child(3)) { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #move .move-actions:empty { display: none; }
+  #move .vc-button { justify-content: center; min-width: 0; white-space: normal; text-align: center; }
+}
 @media (prefers-reduced-motion: reduce) {
   .boot, .net-node, .test-row { transition: none; }
 }

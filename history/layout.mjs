@@ -6,7 +6,7 @@
 //   - at 1280 × 720, where the person picks a port, every port's cost stands in full above the bar.
 // At 375 × 812 and 320 × 640 (phones, reflow): nothing runs wider than the screen, every action in the bar sits
 // inside the screen's width, the stepper (which scrolls sideways, as Vici draws it) shows the current step,
-// and no text is cut off sideways.
+// the decision bar is pinned to the bottom of the screen and takes 30 % of it at most, and no text is cut off sideways.
 // Control: the same probe on a page whose port rows are made taller must report them under the bar.
 // Prints LAYOUT OK. Usage: NODE_PATH=<global modules> node history/layout.mjs
 import { APP_ROOT, launchBrowser, serveStatic, openApp } from "../tests/lib/harness.mjs";
@@ -43,6 +43,11 @@ const phone = () => {
   const root = document.documentElement;
   if (root.scrollWidth > innerWidth + 1) out.push(`the page is ${root.scrollWidth} px wide on a ${innerWidth} px screen`);
   for (const b of document.querySelectorAll("#move button")) { const r = b.getBoundingClientRect(); if (r.width && (r.left < -1 || r.right > innerWidth + 1)) out.push(`"${b.innerText.trim()}" runs outside the screen`); }
+  // The bar is pinned to the bottom of the screen: at the top of the page it already shows, and stays low.
+  scrollTo(0, 0);
+  const bar = document.querySelector("#move").getBoundingClientRect();
+  if (Math.abs(bar.bottom - innerHeight) > 2) out.push(`the decision bar is not pinned to the bottom (it ends at ${Math.round(bar.bottom)} px of ${innerHeight})`);
+  if (bar.height > innerHeight * 0.3) out.push(`the decision bar takes ${Math.round(bar.height)} px of ${innerHeight}`);
   // Vici's stepper scrolls sideways on a phone: the band stays inside the screen, and the current step shows.
   const steps = document.querySelector("#steps").getBoundingClientRect();
   if (steps.left < -1 || steps.right > innerWidth + 1) out.push("the stepper runs outside the screen");
@@ -65,6 +70,14 @@ const browser = await launchBrowser();
   await p.context().close();
   if (!found.some((x) => /ports not in full/.test(x))) { console.log(`FAIL  control: taller port rows were not caught (${found.join("; ")})`); process.exit(1); }
   console.log("PASS  control: taller port rows are caught under the bar");
+}
+{
+  const p = await openApp(browser, base, { width: 375, height: 812, query: "?guide=0&step=resupply" });
+  await p.evaluate(() => document.querySelector("#move").style.setProperty("position", "static", "important"));
+  const found = await p.evaluate(phone);
+  await p.context().close();
+  if (!found.some((x) => /not pinned/.test(x))) { console.log(`FAIL  control: a bar that is not pinned was not caught (${found.join("; ")})`); process.exit(1); }
+  console.log("PASS  control: a phone bar that is not pinned is caught");
 }
 const problems = [];
 let screens = 0;
