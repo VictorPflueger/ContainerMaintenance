@@ -49,8 +49,13 @@ async function keyboardWalk(browser, base, plant = false) {
     const at = async () => p.evaluate(() => document.body.dataset.step);
     await p.keyboard.press("Home"); if ((await at()) !== "load") problems.push("Home does not open step 1");
     await p.keyboard.press("ArrowRight"); if ((await at()) !== "watch") problems.push("ArrowRight does not open step 2");
-    await p.keyboard.press("5"); if ((await at()) !== "report") problems.push("5 does not open step 5");
+    await p.keyboard.press("ArrowRight"); await p.keyboard.press("ArrowRight"); await p.keyboard.press("ArrowRight");
+    if ((await at()) !== "report") problems.push("three ArrowRight presses do not open step 5");
+    await p.keyboard.press("5"); if ((await at()) !== "report") problems.push("a digit key moves the step: only arrows, Page keys and Home do");
     await p.keyboard.press("ArrowLeft"); if ((await at()) !== "repair") problems.push("ArrowLeft does not go back");
+    // an arrow pressed on a button in the bar belongs to the button, not to the steps
+    await p.evaluate(() => document.querySelector("#move button")?.focus());
+    await p.keyboard.press("ArrowRight"); if ((await at()) !== "repair") problems.push("ArrowRight on a bar button moves the step");
   }
   if (p.errors.length) problems.push(`page errors ${p.errors.join(" | ")}`);
   await p.context().close();

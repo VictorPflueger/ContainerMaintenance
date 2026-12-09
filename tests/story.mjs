@@ -14,7 +14,7 @@ const PICTURES = ".deck, .bay, .chart svg, .vc-bars, .sheet, .flows, .pipe, .net
 const MOVES = [
   ["#act-load", null], ["#act-next", null],
   ["#act-plan", ["kpi-round", "1.3"]], ["#act-next", ["kpi-risk", "€1.24M"]],
-  ["#act-crew-inform", ["kpi-round", "1.6"]], ["#act-next", null],
+  ["#act-crew-inform", null], ["#act-next", null],
   ["#act-test", ["kpi-risk", "€0"]], ["#act-next", null],
   ["#act-send", ["kpi-typed", "0"]], ["#act-next", null], ["#act-next", null],
   ["#act-port-rotterdam", ["kpi-supply", "€2,160"]]
@@ -52,7 +52,14 @@ await look();
 for (const [sel, move] of MOVES) {
   const before = move ? await value(move[0]) : null;
   await p.click(sel);
+  if (sel === "#act-test" && !(await p.evaluate(() => matchMedia("(prefers-reduced-motion: reduce)").matches))) {
+    const testing = await p.evaluate(() => { const b = document.querySelector("#act-testing"); return b ? { off: b.disabled, text: b.innerText } : null; });
+    if (!testing || !testing.off || !/Testing/.test(testing.text)) fails.push(`during the modem test the bar shows no disabled Testing button: ${JSON.stringify(testing)}`);
+    if (await p.evaluate(() => !!document.querySelector("#repair-form select:not([disabled])"))) fails.push("during the modem test the form can still change");
+  }
   await settle(p);
+  if (sel === "#act-next" && !move && (await p.evaluate(() => document.querySelectorAll(".vc-figures [data-vc-changed]").length))) fails.push(`a new step (${await p.evaluate(() => document.body.dataset.step)}) still shows the last step's highlighter`);
+  if (sel === "#act-send" && !(await p.evaluate(() => !!document.querySelector("#act-xlsx")))) fails.push("after sending, the report has no .xlsx download");
   if (move) {
     const after = await value(move[0]);
     if (after === before) fails.push(`${sel} did not move ${move[0]} (${before})`);
@@ -63,13 +70,17 @@ for (const [sel, move] of MOVES) {
   await look();
 }
 if (STEPS.some((s) => !seen.has(s))) fails.push(`steps never shown: ${STEPS.filter((s) => !seen.has(s))}`);
+// the order shows in the stock chart: the motors arrive in Rotterdam before the last one goes
+const chart = await p.evaluate(() => document.querySelector("#chart-stock svg")?.textContent || "");
+if (!/Rotterdam, \+4/.test(chart) || /None left/.test(chart)) fails.push(`the stock chart after the Rotterdam order reads "${chart.replace(/\s+/g, " ").trim()}"`);
 // Undo on the order puts the figure back
 await p.click("#act-undo"); await settle(p);
 if ((await value("kpi-supply")) !== "€5,010") fails.push(`Undo on the order leaves Resupply cost at ${await value("kpi-supply")}`);
 // Undo on the round
 await p.click("#steps [data-step='watch'] button"); await settle(p);
 await p.click("#act-undo"); await settle(p);
-if ((await value("kpi-round")) !== "3.8") fails.push(`Undo on the round: Deck round a day reads ${await value("kpi-round")}, not 3.8 (full round and the alarm visit)`);
+if ((await value("kpi-round")) !== "3.5") fails.push(`Undo on the round: Deck round a day reads ${await value("kpi-round")}, not 3.5`);
+if (await p.evaluate(() => !!document.querySelector("#kpi-round .vc-stat__was"))) fails.push("Undo brought the round back to 3.5 h, and the struck old value still shows");
 // the guide against the walk
 const guide = await p.evaluate(() => Object.fromEntries([...document.querySelectorAll("#guide [data-fig]")].map((x) => [x.dataset.fig, x.textContent.trim()])));
 const want = { "round-old": "kpi-round=3.5", "round-app": "kpi-round=1.3", risk: "kpi-risk=€1.24M", "supply-old": "kpi-supply=€5,010", "supply-best": "kpi-supply=€2,160" };

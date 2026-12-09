@@ -70,8 +70,7 @@
   const BANDS = [
     { id: "fresh", label: "under 6 h", upTo: 6 },
     { id: "today", label: "6 h to 1 day", upTo: 24 },
-    { id: "day", label: "1 to 2 days", upTo: 48 },
-    { id: "old", label: "over 2 days", upTo: Infinity }
+    { id: "old", label: "1 day or more", upTo: Infinity }
   ];
   const band = (hours) => BANDS.find((b) => hours < b.upTo);
   /** "2 h ago", "1 day ago", "2 days ago": the age the crew reads. */
@@ -84,11 +83,12 @@
     return BANDS.map((b) => ({ ...b, count: reefers.filter((r) => band(r.lastCheckHours).id === b.id).length }));
   }
 
-  /** The deck round a day in hours: by hand every reefer, or with the app only those due and the alarms. */
-  function roundHours(reefers, rule, { app = false, alarms = 0 } = {}) {
+  /** The deck round a day in hours: by hand every reefer, or with the app only those with no check for a day.
+   *  An alarm visit is not part of the round: the crew goes to an alarm in either case. */
+  function roundHours(reefers, rule, { app = false } = {}) {
     if (!app) return (reefers.length * rule.minutesPerReefer) / 60;
     const due = reefers.filter((r) => r.lastCheckHours >= rule.dueAfterHours).length;
-    return (due * rule.minutesPerReefer + alarms * rule.minutesPerAlarm) / 60;
+    return (due * rule.minutesPerReefer) / 60;
   }
   const dueCount = (reefers, rule) => reefers.filter((r) => r.lastCheckHours >= rule.dueAfterHours).length;
 
@@ -160,7 +160,7 @@
     const checks = [
       { id: "fields", label: "All 14 fields have a value", ok: report.length === 14 && report.every((r) => r.value), flag: "a field has no value" },
       { id: "parts", label: "Parts used fit the alarm", ok: usedMotor > 0 && /evaporator fan motor/i.test(get("Parts used")), flag: "the parts used don't fit the alarm" },
-      { id: "range", label: "Supply air back inside the cargo range", ok: repoll.supply <= unit.hi && repoll.supply >= unit.lo, flag: "the supply air is still outside the range" },
+      { id: "range", label: "Supply air stayed inside the cargo range", ok: repoll.supply <= unit.hi && repoll.supply >= unit.lo, flag: "the supply air is still outside the range" },
       { id: "modem", label: "Modem answers on the ship's network", ok: !!repoll.ok, flag: "the modem doesn't answer" },
       { id: "owner", label: "Owner informed where the lease asks", ok: !dx.inform || get("Owner informed") === "Yes", flag: "the lease asks to inform the owner, and nobody did" },
       { id: "stock", label: "Parts on board stay above the minimum", ok: after > motor.min, note: `${motor.name}: ${after} on board, minimum ${motor.min}`, flag: `${after} ${motor.name.toLowerCase()}s stay on board, ${after < motor.min ? "under" : "at"} the minimum of ${motor.min}` }

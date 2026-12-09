@@ -55,7 +55,8 @@ ok(plan.units.filter((u) => u.reefer).every((u) => u.deck && u.lo < u.set && u.s
 
 // ---- the last checks and the round -----------------------------------------------------------------
 const hours = D.reefers.map((r) => r.lastCheckHours);
-const byHand = [hours.filter((h) => h < 6).length, hours.filter((h) => h >= 6 && h < 24).length, hours.filter((h) => h >= 24 && h < 48).length, hours.filter((h) => h >= 48).length];
+const byHand = [hours.filter((h) => h < 6).length, hours.filter((h) => h >= 6 && h < 24).length, hours.filter((h) => h >= 24).length];
+ok(byHand[2] === 31, `the claim's 31 reefers with no check for a day: ${byHand[2]}`);
 const bands = E.bandCounts(D.reefers).map((b) => b.count);
 ok(JSON.stringify(bands) === JSON.stringify(byHand), `bands: engine ${bands}, by hand ${byHand}`);
 ok(byHand.reduce((a, b) => a + b, 0) === 84, "the bands don't hold all 84 reefers");
@@ -63,7 +64,7 @@ ok(E.ageWords(2) === "2 h ago" && E.ageWords(26) === "1 day ago" && E.ageWords(5
 const due = hours.filter((h) => h >= 24).length;
 ok(near(E.roundHours(D.reefers, D.oldRound), (84 * 2.5) / 60), "full round is not 84 × 2.5 min");
 ok(near(E.roundHours(D.reefers, D.oldRound, { app: true }), (due * 2.5) / 60), "round from the app is not due × 2.5 min");
-ok(near(E.roundHours(D.reefers, D.oldRound, { app: true, alarms: 1 }), (due * 2.5 + 20) / 60), "an alarm visit is not 20 min");
+ok(near(E.roundHours(D.reefers, D.oldRound, { app: true, alarms: 1 }), (due * 2.5) / 60), "an alarm visit must not count in the round");
 ok(E.roundHours(D.reefers, D.oldRound).toFixed(1) === "3.5" && E.roundHours(D.reefers, D.oldRound, { app: true }).toFixed(1) === "1.3", "the guide's 3.5 h and 1.3 h");
 
 // ---- the alarm -------------------------------------------------------------------------------------
@@ -82,7 +83,7 @@ ok(D.alarm.repoll.supply < unit.hi && D.alarm.repoll.supply > unit.lo, "the new 
 
 // ---- the report ------------------------------------------------------------------------------------
 const repair = { action: "Replaced the evaporator fan motor", parts: [{ id: "evaporator-fan-motor", name: "Evaporator fan motor", qty: 1 }], state: "Works" };
-const repoll = { time: "13:30", supply: 7.4, fan: 1.8, ok: true };
+const repoll = { time: "13:14", supply: 7.4, fan: 1.8, ok: true };
 const rep = E.fillReport({ ship: D.ship, ports: D.ports, unit, dx, repair, repoll, alarm: D.alarm });
 ok(rep.length === 14 && rep.every((r) => r.value && r.field && r.from), "the report has 14 filled fields");
 ok(!rep.some((r) => /[A-Z]{4}\d{7}/.test(r.value)), "the report shows a container number, not a name");
@@ -113,6 +114,29 @@ const brute = byHandCost.reduce((a, b) => (b.total < a.total ? b : a));
 ok(E.cheapest(opts).port === brute.port && brute.port === "NLRTM", "the cheapest port is not Rotterdam");
 ok(opts[0].total === 5010 && E.cheapest(opts).total === 2160 && opts[0].total - E.cheapest(opts).total === 2850, "the guide's €5,010, €2,160 and €2,850");
 ok(E.euro(2160) === "€2,160" && E.euroShort(1240000) === "€1.24M", "money in words");
+
+// ---- the report's .xlsx: a zip whose files check against Node's own CRC-32 ---------------------------
+{
+  const X = require(path.join(ROOT, "js", "xlsx.js"));
+  const zlib = require("node:zlib");
+  const rows = [["Field", "Value", "Taken from"], ["Ship", "Aurora Lyra", "Bay plan"], ["Supply air", "7.4 °C & <falling>", "Modem"]];
+  const buf = Buffer.from(X.zip(X.files("Report", rows)));
+  const endAt = buf.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
+  const count = buf.readUInt16LE(endAt + 10);
+  let at = buf.readUInt32LE(endAt + 16);
+  const got = {};
+  for (let i = 0; i < count; i++) {
+    const crc = buf.readUInt32LE(at + 16), size = buf.readUInt32LE(at + 20), nameLen = buf.readUInt16LE(at + 28), local = buf.readUInt32LE(at + 42);
+    const name = buf.slice(at + 46, at + 46 + nameLen).toString();
+    const start = local + 30 + buf.readUInt16LE(local + 26);
+    const data = buf.slice(start, start + size);
+    ok(typeof zlib.crc32 !== "function" || zlib.crc32(data) === crc, `xlsx: ${name} fails its CRC-32`);
+    got[name] = data.toString("utf8");
+    at += 46 + nameLen;
+  }
+  ok(count === 6 && got["xl/worksheets/sheet1.xml"] && got["[Content_Types].xml"], `xlsx: ${count} files, not the 6 a workbook needs`);
+  ok((got["xl/worksheets/sheet1.xml"] || "").includes("7.4 °C &amp; &lt;falling&gt;"), "xlsx: a value is not written, or not escaped");
+}
 
 // ---- the guide's figures are these ------------------------------------------------------------------
 const html = readFileSync(path.join(ROOT, "index.html"), "utf8");

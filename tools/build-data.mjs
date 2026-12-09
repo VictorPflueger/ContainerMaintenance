@@ -160,7 +160,7 @@ const data = {
   ports: PORTS,
   baplie: BAPLIE,
   reefers,
-  oldRound: { minutesPerReefer: 2.5, minutesPerAlarm: 20, dueAfterHours: 24 },
+  oldRound: { minutesPerReefer: 2.5, dueAfterHours: 24 },
   alarm: {
     no: alarmed.no,
     at: "12:30",
@@ -168,7 +168,7 @@ const data = {
     cargoValue: 1240000,
     readings,
     signal: { before: -71, after: -70 },
-    repoll: { time: "13:30", supply: 7.4, falling: true, fan: 1.8, answerSeconds: 1.2 }
+    repoll: { time: "13:14", supply: 7.4, falling: true, fan: 1.8, answerSeconds: 1.2 }
   },
   faults: {
     "evaporator-fan": {
@@ -183,7 +183,7 @@ const data = {
         "Install the panel. Set the power switch to on.",
         "Make sure that the fan turns."
       ],
-      minutes: 40,
+      minutes: 25,
       informOwnerWhen: "medicines or damage to the unit",
       criticalWhen: "cargo outside its range"
     }

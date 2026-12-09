@@ -33,7 +33,8 @@ export const PATHS = { main: MAIN, other: OTHER };
 
 /** Waits until the modem test on step 4 has finished (it runs inside the step and stops). */
 export async function settle(p) {
-  await p.waitForFunction(() => !document.querySelector("#move-actions:empty") || document.body.dataset.step !== "repair", null, { timeout: 10000 });
+  // The modem test on step 4 runs for about 2 s and shows a disabled Testing button until it ends.
+  await p.waitForFunction(() => !document.querySelector("#act-testing") && !document.querySelector("#move-actions:empty"), null, { timeout: 10000 });
   await p.waitForTimeout(120);
 }
 

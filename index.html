@@ -18,6 +18,7 @@
   <script src="data/voyage.js" defer></script>
   <script src="js/engine.js" defer></script>
   <script src="js/glossary.js" defer></script>
+  <script src="js/xlsx.js" defer></script>
   <script src="js/app.js" defer></script>
 </head>
 <body class="vc-screen" data-step="load">
@@ -55,7 +56,7 @@
     <section class="vc-screen__head" aria-label="This step">
       <div class="head-text">
         <h1 class="vc-claim" id="claim" tabindex="-1">The crew checks <mark>84 reefers</mark> by hand each day.</h1>
-        <p>An app and three AI agents help a ship's crew keep reefers cold. Synthetic data.</p>
+        <p>A reefer is a container that keeps its cargo cold. An app and three AI agents help the crew keep reefers working. Synthetic data.</p>
         <p class="relation" id="relation" data-vc-relation>Left, what the ship's data shows. Right, what the app and its AI do with it.</p>
       </div>
       <div class="vc-figures" role="group" aria-label="Key figures">
@@ -85,7 +86,7 @@
     <!-- Two panels per step: left what the ship's data shows, right what the app and its AI do. -->
     <div class="vc-screen__body" id="body" role="region" aria-label="Exhibits">
       <section class="panel" data-vc-panel aria-labelledby="stage-no">
-        <p class="vc-panel-label">What the ship's data shows</p>
+        <p class="vc-panel-label" id="stage-label">What the ship's data shows</p>
         <figure class="vc-exhibit stage">
           <figcaption><span class="vc-exhibit__no" id="stage-no">Exhibit 1.1</span><span id="stage-title">The deck seen from above, before the bay plan</span></figcaption>
           <div class="stage-body" id="stage-body"><p class="vc-empty">No bay plan loaded yet.</p></div>
@@ -93,7 +94,7 @@
         </figure>
       </section>
       <section class="panel" data-vc-panel aria-labelledby="story-no">
-        <p class="vc-panel-label">What the app and its AI do</p>
+        <p class="vc-panel-label" id="story-label">What the app and its AI do</p>
         <figure class="vc-exhibit story">
           <figcaption><span class="vc-exhibit__no" id="story-no">Exhibit 1.2</span><span id="story-title">What the app reads in the bay plan</span></figcaption>
           <div class="story-body" id="story-body"><p>Each voyage starts with a bay plan file. It tells the app where each container stands.</p></div>
@@ -146,7 +147,7 @@
             <caption>Key figures</caption>
             <thead><tr><th scope="col">Figure</th><th scope="col">What it measures</th><th scope="col" class="vc-num">In this case</th></tr></thead>
             <tbody>
-              <tr><th scope="row">Deck round a day</th><td>Crew time for checks by hand: 2.5 min a reefer, 20 min an alarm</td><td class="vc-num"><span data-fig="round-old">3.5 h</span>, then <span data-fig="round-app">1.3 h</span></td></tr>
+              <tr><th scope="row">Deck round a day</th><td>Crew time for checks by hand, at 2.5 min a reefer. Alarms come on top.</td><td class="vc-num"><span data-fig="round-old">3.5 h</span>, then <span data-fig="round-app">1.3 h</span></td></tr>
               <tr><th scope="row">Cargo at risk</th><td>Value of the cargo in reefers with an open alarm</td><td class="vc-num"><span data-fig="risk">€1.24M</span>, then €0</td></tr>
               <tr><th scope="row">Typed by hand</th><td>Report fields an officer types from paper notes</td><td class="vc-num">14, then 0</td></tr>
               <tr><th scope="row">Resupply cost</th><td>Parts, freight, port agent and the risk of no spare on board</td><td class="vc-num"><span data-fig="supply-old">€5,010</span>, then <span data-fig="supply-best">€2,160</span></td></tr>
@@ -171,7 +172,7 @@
           <p class="vc-guide__lead">One minute a step. The button in the bar, a step in the band or the arrow keys move on.</p>
           <ol class="vc-guide__path">
             <li><strong>Load. Press Load the bay plan.</strong> <span class="vc-guide__say">“One file puts all 84 reefers on the deck map.”</span> <span class="vc-guide__time">1 min</span></li>
-            <li><strong>Watch. Press Plan the round from the app.</strong> <span class="vc-guide__say">“Ten reefers have no check for two days. The round drops from 3.5 h to 1.3 h.”</span> <span class="vc-guide__time">1 min</span></li>
+            <li><strong>Watch. Press Plan the round from the app.</strong> <span class="vc-guide__say">“31 reefers have no check for a day. The round drops from 3.5 h to 1.3 h.”</span> <span class="vc-guide__time">1 min</span></li>
             <li><strong>Alarm. Point at Cargo at risk.</strong> <span class="vc-guide__say">“The medicines reefer reports a fan fault. In 39 min the cargo is too warm.”</span> <span class="vc-guide__time">1 min</span></li>
             <li><strong>Repair. Press Save and test the modem.</strong> <span class="vc-guide__say">“The app asks the reefer for a new report. The fan runs and the air gets colder.”</span> <span class="vc-guide__time">1 min</span></li>
             <li><strong>Report. Press Approve and send.</strong> <span class="vc-guide__say">“The AI fills all 14 fields. An officer checks them and sends.”</span> <span class="vc-guide__time">1 min</span></li>
